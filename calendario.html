@@ -1,0 +1,112 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Calendário — ConcursoPro</title>
+  <link rel="stylesheet" href="css/style.css">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+</head>
+<body>
+<div class="app">
+  <aside class="sidebar">
+    <div class="logo"><span class="logo-icon">CP</span><span class="logo-text">CONCURSO<span>PRO</span></span></div>
+    <nav class="menu">
+      <a href="index.html" class="menu-item"><i class="fa-solid fa-house"></i> Início</a>
+      <a href="calendario.html" class="menu-item active"><i class="fa-regular fa-calendar"></i> Calendário</a>
+      <a href="aulas.html" class="menu-item"><i class="fa-solid fa-video"></i> Aulas</a>
+      <a href="simulados.html" class="menu-item"><i class="fa-solid fa-clipboard-check"></i> Simulados</a>
+      <a href="cursos.html" class="menu-item"><i class="fa-solid fa-book-open"></i> Meus Concursos</a>
+      <a href="edital.html" class="menu-item"><i class="fa-solid fa-file-import"></i> Carregar Edital</a>
+      <a href="redacao.html" class="menu-item"><i class="fa-solid fa-pen-nib"></i> Redação</a>
+      <a href="desempenho.html" class="menu-item"><i class="fa-solid fa-chart-line"></i> Meu Desempenho</a>
+      <div class="divider"></div>
+      <a href="indicacao.html" class="menu-item"><i class="fa-solid fa-user-plus"></i> Indique e Ganhe</a>
+    </nav>
+  </aside>
+
+  <main class="content">
+    <h1 class="page-title">Calendário</h1>
+    <div class="toolbar">
+      <button class="btn btn-outline" id="prev"><i class="fa-solid fa-chevron-left"></i></button>
+      <strong id="mesAtual" style="text-transform:capitalize;"></strong>
+      <button class="btn btn-outline" id="next"><i class="fa-solid fa-chevron-right"></i></button>
+      <button class="btn btn-outline" id="hoje">Hoje</button>
+      <a href="edital.html" class="btn" style="margin-left:auto;">
+        <i class="fa-solid fa-file-import"></i> Regerar do Edital
+      </a>
+    </div>
+
+    <div id="planoInfo" style="margin-bottom:12px;color:#4a5066;font-size:13.5px;"></div>
+    <div class="cal-grid" id="calGrid"></div>
+  </main>
+</div>
+
+<script src="js/edital.js"></script>
+<script>
+  let dataRef = new Date();
+  const grid = document.getElementById("calGrid");
+  const mesAtual = document.getElementById("mesAtual");
+  const planoInfo = document.getElementById("planoInfo");
+
+  function render() {
+    grid.innerHTML = "";
+    const ano = dataRef.getFullYear(), mes = dataRef.getMonth();
+    mesAtual.textContent = dataRef.toLocaleDateString("pt-BR", { month:"long", year:"numeric" });
+
+    ["Dom","Seg","Ter","Qua","Qui","Sex","Sáb"].forEach(d => {
+      const h = document.createElement("div");
+      h.className = "cal-head"; h.textContent = d;
+      grid.appendChild(h);
+    });
+
+    const primeiro = new Date(ano, mes, 1).getDay();
+    const diasNoMes = new Date(ano, mes + 1, 0).getDate();
+    const hoje = new Date();
+
+    for (let i = 0; i < primeiro; i++) {
+      const c = document.createElement("div"); c.className="cal-cell"; c.style.opacity=.35; grid.appendChild(c);
+    }
+    for (let d = 1; d <= diasNoMes; d++) {
+      const cell = document.createElement("div");
+      cell.className = "cal-cell";
+      if (d === hoje.getDate() && mes === hoje.getMonth() && ano === hoje.getFullYear()) {
+        cell.classList.add("today");
+      }
+      cell.innerHTML = `<span class="day">${d}</span>`;
+      grid.appendChild(cell);
+    }
+    aplicarPlano(ano, mes);
+  }
+
+  function aplicarPlano(ano, mes) {
+    const plano = getPlano();
+    planoInfo.textContent = "";
+    if (!plano || !plano.disciplinas?.length) {
+      planoInfo.textContent = "Nenhum plano carregado ainda. Vá em 'Carregar Edital' para importar.";
+      return;
+    }
+    planoInfo.innerHTML = `<strong>Plano ativo:</strong> ${plano.cargo || "sem cargo"} • ${plano.disciplinas.length} disciplinas`
+      + (plano.dataProva ? ` • Prova: ${new Date(plano.dataProva+"T00:00:00").toLocaleDateString("pt-BR")}` : "");
+
+    const cells = [...grid.querySelectorAll(".cal-cell")].filter(c => c.querySelector(".day"));
+    let idx = 0;
+    cells.forEach((c, i) => {
+      if (i % 2 === 0) { // dias alternados
+        const pill = document.createElement("div");
+        pill.className = "event-pill estudo";
+        pill.textContent = "📚 " + plano.disciplinas[idx % plano.disciplinas.length];
+        c.appendChild(pill);
+        idx++;
+      }
+    });
+  }
+
+  document.getElementById("prev").onclick = () => { dataRef.setMonth(dataRef.getMonth()-1); render(); };
+  document.getElementById("next").onclick = () => { dataRef.setMonth(dataRef.getMonth()+1); render(); };
+  document.getElementById("hoje").onclick = () => { dataRef = new Date(); render(); };
+
+  render();
+</script>
+</body>
+</html>
