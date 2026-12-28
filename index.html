@@ -1,0 +1,84 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Início — ConcursoPro</title>
+  <link rel="stylesheet" href="css/style.css">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+</head>
+<body>
+<div class="app">
+  <aside class="sidebar">
+    <div class="logo"><span class="logo-icon">CP</span><span class="logo-text">CONCURSO<span>PRO</span></span></div>
+    <nav class="menu">
+      <a href="index.html" class="menu-item active"><i class="fa-solid fa-house"></i> Início</a>
+      <a href="calendario.html" class="menu-item"><i class="fa-regular fa-calendar"></i> Calendário</a>
+      <a href="aulas.html" class="menu-item"><i class="fa-solid fa-video"></i> Aulas</a>
+      <a href="simulados.html" class="menu-item"><i class="fa-solid fa-clipboard-check"></i> Simulados</a>
+      <a href="cursos.html" class="menu-item"><i class="fa-solid fa-book-open"></i> Meus Concursos</a>
+      <a href="edital.html" class="menu-item"><i class="fa-solid fa-file-import"></i> Carregar Edital</a>
+      <a href="redacao.html" class="menu-item"><i class="fa-solid fa-pen-nib"></i> Redação</a>
+      <a href="desempenho.html" class="menu-item"><i class="fa-solid fa-chart-line"></i> Meu Desempenho</a>
+      <div class="divider"></div>
+      <a href="indicacao.html" class="menu-item"><i class="fa-solid fa-user-plus"></i> Indique e Ganhe</a>
+    </nav>
+  </aside>
+
+  <main class="content">
+    <header class="topbar">
+      <div class="user-info">
+        <div class="avatar">A</div>
+        <div>
+          <strong>Olá, Aluno!</strong>
+          <small>Bons estudos hoje 💪</small>
+        </div>
+      </div>
+      <div class="top-actions">
+        <i class="fa-regular fa-bell"></i>
+        <i class="fa-regular fa-circle-question"></i>
+      </div>
+    </header>
+
+    <div class="grid-dashboard">
+      <section class="card">
+        <div class="card-header">
+          <h2>Aulas</h2>
+          <select class="select"><option>Futuras</option><option>Assistidas</option></select>
+        </div>
+        <div class="aula-item">
+          <div class="aula-info">
+            <strong>Minicurso: Direito Constitucional</strong>
+            <small><i class="fa-regular fa-calendar"></i> 17/03/2027</small>
+            <small><i class="fa-regular fa-clock"></i> 19:00 (UTC-3)</small>
+          </div>
+          <div class="aula-thumb">CP</div>
+        </div>
+      </section>
+
+      <section class="card empty-state">
+        <h2>Simulados em Aberto (0)</h2>
+        <i class="fa-solid fa-clipboard-check empty-icon"></i>
+        <p><strong>Seus simulados estão em dia</strong></p>
+        <small>Todos os simulados foram feitos e não há pendências</small>
+      </section>
+
+      <section class="card" style="grid-row: span 2;">
+        <div class="card-header">
+          <h2 id="dataHoje"></h2>
+          <i class="fa-solid fa-arrow-up-right-from-square"></i>
+        </div>
+        <div class="empty-state">
+          <i class="fa-regular fa-calendar-xmark empty-icon"></i>
+          <p><strong>Sem compromissos</strong></p>
+        </div>
+      </section>
+    </div>
+  </main>
+</div>
+<script>
+  document.getElementById("dataHoje").textContent =
+    new Date().toLocaleDateString("pt-BR", { weekday:"long", day:"2-digit", month:"long" });
+</script>
+</body>
+</html>
