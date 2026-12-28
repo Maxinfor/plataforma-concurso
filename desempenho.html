@@ -1,0 +1,293 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Meu Desempenho — ConcursoPro</title>
+  <link rel="stylesheet" href="css/style.css">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+</head>
+<body>
+<div class="app">
+  <!-- SIDEBAR -->
+  <aside class="sidebar">
+    <div class="logo"><span class="logo-icon">CP</span><span class="logo-text">CONCURSO<span>PRO</span></span></div>
+    <nav class="menu">
+      <a href="index.html" class="menu-item"><i class="fa-solid fa-house"></i> Início</a>
+      <a href="calendario.html" class="menu-item"><i class="fa-regular fa-calendar"></i> Calendário</a>
+      <a href="aulas.html" class="menu-item"><i class="fa-solid fa-video"></i> Aulas</a>
+      <a href="simulados.html" class="menu-item"><i class="fa-solid fa-clipboard-check"></i> Simulados</a>
+      <a href="cursos.html" class="menu-item"><i class="fa-solid fa-book-open"></i> Meus Concursos</a>
+      <a href="edital.html" class="menu-item"><i class="fa-solid fa-file-import"></i> Carregar Edital</a>
+      <a href="redacao.html" class="menu-item"><i class="fa-solid fa-pen-nib"></i> Redação</a>
+      <a href="desempenho.html" class="menu-item active"><i class="fa-solid fa-chart-line"></i> Meu Desempenho</a>
+      <div class="divider"></div>
+      <a href="indicacao.html" class="menu-item"><i class="fa-solid fa-user-plus"></i> Indique e Ganhe</a>
+    </nav>
+  </aside>
+
+  <!-- CONTEÚDO -->
+  <main class="content">
+    <h1 class="page-title">Meu Desempenho</h1>
+    <p class="page-sub">Acompanhe sua evolução nos estudos e simulados com base no seu edital.</p>
+
+    <!-- RESUMO GERAL -->
+    <div class="grid-dashboard" style="margin-bottom:20px;">
+      <section class="card">
+        <div class="card-header">
+          <h2>Resumo do Concurso</h2>
+          <span id="statusPlano" class="chip">Sem plano</span>
+        </div>
+        <div id="resumoConcurso" class="empty-state">
+          <i class="fa-solid fa-file-import empty-icon"></i>
+          <p><strong>Nenhum edital carregado</strong></p>
+          <small>Vá em <a href="edital.html" style="color:#0d9f6e;font-weight:600;">Carregar Edital</a> para começar</small>
+        </div>
+      </section>
+
+      <section class="card" style="grid-column: span 1;">
+        <div class="card-header">
+          <h2>Progresso</h2>
+          <i class="fa-solid fa-chart-pie" style="color:#7a8194;"></i>
+        </div>
+        <div style="display:flex;flex-direction:column;gap:14px;margin-top:8px;">
+          <div>
+            <div style="display:flex;justify-content:space-between;font-size:13px;margin-bottom:6px;">
+              <span>Disciplinas estudadas</span>
+              <strong id="pctEstudadas">0%</strong>
+            </div>
+            <div style="height:8px;background:#eceef5;border-radius:99px;overflow:hidden;">
+              <div id="barEstudadas" style="height:100%;width:0%;background:#0d9f6e;transition:.4s;"></div>
+            </div>
+          </div>
+          <div>
+            <div style="display:flex;justify-content:space-between;font-size:13px;margin-bottom:6px;">
+              <span>Simulados concluídos</span>
+              <strong id="pctSimulados">0%</strong>
+            </div>
+            <div style="height:8px;background:#eceef5;border-radius:99px;overflow:hidden;">
+              <div id="barSimulados" style="height:100%;width:0%;background:#111;transition:.4s;"></div>
+            </div>
+          </div>
+          <div>
+            <div style="display:flex;justify-content:space-between;font-size:13px;margin-bottom:6px;">
+              <span>Média nos simulados</span>
+              <strong id="mediaGeral">—</strong>
+            </div>
+            <div style="height:8px;background:#eceef5;border-radius:99px;overflow:hidden;">
+              <div id="barMedia" style="height:100%;width:0%;background:#f59e0b;transition:.4s;"></div>
+            </div>
+          </div>
+        </div>
+      </section>
+    </div>
+
+    <!-- TABELA DE DISCIPLINAS -->
+    <section class="card">
+      <div class="card-header">
+        <h2>Disciplinas do Edital</h2>
+        <select class="select" id="filtroDisciplina">
+          <option value="todas">Todas</option>
+          <option value="pendentes">Pendentes</option>
+          <option value="concluidas">Concluídas</option>
+        </select>
+      </div>
+      <div id="tabelaDisciplinas" class="empty-state">
+        <i class="fa-solid fa-book-open empty-icon"></i>
+        <p><strong>Nenhuma disciplina ainda</strong></p>
+        <small>Carregue um edital para ver a lista</small>
+      </div>
+    </section>
+  </main>
+</div>
+
+<script src="js/edital.js"></script>
+<script>
+  // ==== UTILITÁRIOS ====
+  function getProgressoLocal() {
+    try { return JSON.parse(localStorage.getItem("progressoEstudo") || "{}"); }
+    catch { return {}; }
+  }
+  function salvarProgressoLocal(p) {
+    localStorage.setItem("progressoEstudo", JSON.stringify(p));
+  }
+
+  // ==== RENDER RESUMO ====
+  function renderResumo() {
+    const plano = getPlano();
+    const resumo = document.getElementById("resumoConcurso");
+    const status = document.getElementById("statusPlano");
+
+    if (!plano || !plano.disciplinas?.length) {
+      resumo.innerHTML = `
+        <i class="fa-solid fa-file-import empty-icon"></i>
+        <p><strong>Nenhum edital carregado</strong></p>
+        <small>Vá em <a href="edital.html" style="color:#0d9f6e;font-weight:600;">Carregar Edital</a> para começar</small>`;
+      status.textContent = "Sem plano";
+      return;
+    }
+
+    status.textContent = plano.cargo || "Plano ativo";
+    const dataProva = plano.dataProva
+      ? new Date(plano.dataProva + "T00:00:00").toLocaleDateString("pt-BR")
+      : "—";
+    const diasRestantes = plano.dataProva
+      ? Math.ceil((new Date(plano.dataProva) - new Date()) / (1000 * 60 * 60 * 24))
+      : null;
+
+    resumo.classList.remove("empty-state");
+    resumo.style.textAlign = "left";
+    resumo.style.alignItems = "flex-start";
+    resumo.innerHTML = `
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:16px;width:100%;">
+        <div>
+          <small style="color:#7a8194;">Cargo</small>
+          <p style="font-weight:600;font-size:15px;">${plano.cargo || "—"}</p>
+        </div>
+        <div>
+          <small style="color:#7a8194;">Data da prova</small>
+          <p style="font-weight:600;font-size:15px;">${dataProva}</p>
+        </div>
+        <div>
+          <small style="color:#7a8194;">Disciplinas</small>
+          <p style="font-weight:600;font-size:15px;">${plano.disciplinas.length}</p>
+        </div>
+        <div>
+          <small style="color:#7a8194;">Dias restantes</small>
+          <p style="font-weight:600;font-size:15px;">${diasRestantes !== null ? diasRestantes + " dias" : "—"}</p>
+        </div>
+      </div>`;
+  }
+
+  // ==== RENDER PROGRESSO ====
+  function renderProgresso() {
+    const plano = getPlano();
+    const prog = getProgressoLocal();
+
+    if (!plano || !plano.disciplinas?.length) {
+      document.getElementById("pctEstudadas").textContent = "0%";
+      document.getElementById("barEstudadas").style.width = "0%";
+      document.getElementById("pctSimulados").textContent = "0%";
+      document.getElementById("barSimulados").style.width = "0%";
+      document.getElementById("mediaGeral").textContent = "—";
+      document.getElementById("barMedia").style.width = "0%";
+      return;
+    }
+
+    const total = plano.disciplinas.length;
+    const concluidas = plano.disciplinas.filter(d => prog[d]?.concluida).length;
+    const pctEstudadas = Math.round((concluidas / total) * 100);
+
+    // Simulados: simulamos 10 possíveis; conta os que têm nota
+    const notas = plano.disciplinas
+      .map(d => prog[d]?.nota)
+      .filter(n => typeof n === "number" && !isNaN(n));
+    const pctSimulados = Math.round((notas.length / total) * 100);
+    const media = notas.length
+      ? (notas.reduce((a, b) => a + b, 0) / notas.length).toFixed(1)
+      : "—";
+
+    document.getElementById("pctEstudadas").textContent = pctEstudadas + "%";
+    document.getElementById("barEstudadas").style.width = pctEstudadas + "%";
+    document.getElementById("pctSimulados").textContent = pctSimulados + "%";
+    document.getElementById("barSimulados").style.width = pctSimulados + "%";
+    document.getElementById("mediaGeral").textContent = media;
+    document.getElementById("barMedia").style.width =
+      (media !== "—" ? Math.min(100, media * 10) : 0) + "%";
+  }
+
+  // ==== RENDER TABELA DE DISCIPLINAS ====
+  function renderTabela(filtro = "todas") {
+    const plano = getPlano();
+    const prog = getProgressoLocal();
+    const cont = document.getElementById("tabelaDisciplinas");
+
+    if (!plano || !plano.disciplinas?.length) {
+      cont.className = "empty-state";
+      cont.innerHTML = `
+        <i class="fa-solid fa-book-open empty-icon"></i>
+        <p><strong>Nenhuma disciplina ainda</strong></p>
+        <small>Carregue um edital para ver a lista</small>`;
+      return;
+    }
+
+    cont.className = "";
+    const lista = plano.disciplinas.filter(d => {
+      const c = prog[d]?.concluida;
+      if (filtro === "pendentes") return !c;
+      if (filtro === "concluidas") return c;
+      return true;
+    });
+
+    if (!lista.length) {
+      cont.className = "empty-state";
+      cont.innerHTML = `<p><strong>Nenhuma disciplina nesse filtro</strong></p>`;
+      return;
+    }
+
+    cont.innerHTML = `
+      <div style="display:flex;flex-direction:column;gap:10px;">
+        ${lista.map(d => {
+          const p = prog[d] || {};
+          const done = !!p.concluida;
+          const nota = p.nota ?? "";
+          return `
+            <div style="display:flex;align-items:center;justify-content:space-between;gap:12px;
+                        padding:14px 16px;border:1px solid #e9ebf3;border-radius:12px;background:#fff;">
+              <div style="display:flex;align-items:center;gap:12px;flex:1;">
+                <input type="checkbox" ${done ? "checked" : ""}
+                       data-disc="${d}" class="check-disc"
+                       style="width:18px;height:18px;cursor:pointer;">
+                <div>
+                  <strong style="font-size:14px;">${d}</strong><br>
+                  <small style="color:#7a8194;font-size:12px;">
+                    ${done ? "✅ Estudada" : "⏳ Pendente"}
+                  </small>
+                </div>
+              </div>
+              <div style="display:flex;align-items:center;gap:8px;">
+                <input type="number" min="0" max="10" step="0.1" placeholder="Nota"
+                       value="${nota}" data-nota="${d}" class="nota-disc"
+                       style="width:80px;padding:8px;border:1px solid #dfe2ec;border-radius:8px;font-size:13px;">
+              </div>
+            </div>`;
+        }).join("")}
+      </div>`;
+
+    // Eventos
+    cont.querySelectorAll(".check-disc").forEach(el => {
+      el.addEventListener("change", e => {
+        const disc = e.target.dataset.disc;
+        const p = getProgressoLocal();
+        p[disc] = p[disc] || {};
+        p[disc].concluida = e.target.checked;
+        salvarProgressoLocal(p);
+        renderProgresso();
+        renderTabela(filtro);
+      });
+    });
+
+    cont.querySelectorAll(".nota-disc").forEach(el => {
+      el.addEventListener("change", e => {
+        const disc = e.target.dataset.nota;
+        const val = e.target.value === "" ? null : parseFloat(e.target.value);
+        const p = getProgressoLocal();
+        p[disc] = p[disc] || {};
+        p[disc].nota = val;
+        salvarProgressoLocal(p);
+        renderProgresso();
+      });
+    });
+  }
+
+  // ==== INICIALIZAÇÃO ====
+  document.getElementById("filtroDisciplina").addEventListener("change", e => {
+    renderTabela(e.target.value);
+  });
+
+  renderResumo();
+  renderProgresso();
+  renderTabela();
+</script>
+</body>
+</html>
